@@ -1,0 +1,33 @@
+
+{
+  "name": "pasti-al-ihsan-desktop",
+  "version": "1.0.0",
+  "description": "Aplikasi Desktop PASTI Al-Ihsan",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "author": "PASTI AL-IHSAN",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.pastialihsan.desktop",
+    "productName": "PASTI Al-Ihsan",
+   "win": {
+  "target": "nsis",
+  "icon": "icon.ico"
+},
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PASTI AL-IHSAN"
+    }
+  }
+}
