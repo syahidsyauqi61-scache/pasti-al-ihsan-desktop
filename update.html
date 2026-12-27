@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kemas Kini PASTI AL-IHSAN</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px;
+      font-family: Arial, sans-serif;
+      background: #f5f7f5;
+      color: #183b2a;
+      text-align: center;
+    }
+
+    .logo {
+      width: 65px;
+      height: 65px;
+      margin: 0 auto 15px;
+      border-radius: 50%;
+      background: #176b43;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 21px;
+    }
+
+    #message {
+      color: #64756b;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 42px;
+    }
+
+    #progressContainer {
+      display: none;
+      margin: 20px 0;
+    }
+
+    .progress {
+      height: 12px;
+      background: #dce8df;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    #progressBar {
+      height: 100%;
+      width: 0%;
+      background: #16834d;
+      transition: width 0.2s;
+    }
+
+    #percent {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .buttons {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #updateBtn {
+      background: #176b43;
+      color: white;
+    }
+
+    #restartBtn {
+      background: #176b43;
+      color: white;
+      display: none;
+    }
+
+    #closeBtn {
+      background: #e5ebe6;
+      color: #34483a;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="logo">PASTI</div>
+
+  <h2>KEMAS KINI SISTEM</h2>
+
+  <p id="message">Sedang menyemak kemas kini...</p>
+
+  <div id="progressContainer">
+    <div class="progress">
+      <div id="progressBar"></div>
+    </div>
+    <div id="percent">0%</div>
+  </div>
+
+  <div class="buttons">
+
+    <button id="updateBtn" style="display:none">
+      MUAT TURUN SEKARANG
+    </button>
+
+    <button id="restartBtn">
+      PASANG & BUKA SEMULA
+    </button>
+
+    <button id="closeBtn">
+      TUTUP
+    </button>
+
+  </div>
+
+  <script>
+    const message = document.getElementById('message');
+    const updateBtn = document.getElementById('updateBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressBar = document.getElementById('progressBar');
+    const percent = document.getElementById('percent');
+
+    window.electronAPI.onUpdateStatus((data) => {
+      message.textContent = data.message || '';
+
+      updateBtn.style.display = 'none';
+      restartBtn.style.display = 'none';
+
+      if (data.status === 'checking') {
+        message.textContent = 'Sedang menyemak kemas kini...';
+      }
+
+      if (data.status === 'available') {
+        message.textContent = `Versi ${data.version} tersedia. Sila muat turun kemas kini.`;
+        updateBtn.style.display = 'block';
+      }
+
+      if (data.status === 'downloading') {
+        progressContainer.style.display = 'block';
+        progressBar.style.width = `${data.percent}%`;
+        percent.textContent = `${data.percent}%`;
+        message.textContent = 'Sedang memuat turun kemas kini...';
+        updateBtn.style.display = 'none';
+      }
+
+      if (data.status === 'downloaded') {
+        progressContainer.style.display = 'none';
+        restartBtn.style.display = 'block';
+        message.textContent = 'Kemas kini berjaya dimuat turun. Sila pasang sekarang.';
+      }
+
+      if (data.status === 'not-available') {
+        message.textContent = 'Aplikasi anda sudah menggunakan versi terkini.';
+      }
+
+      if (data.status === 'error') {
+        message.textContent = 'Kemas kini gagal: ' + data.message;
+      }
+    });
+
+    updateBtn.addEventListener('click', async () => {
+      updateBtn.disabled = true;
+      message.textContent = 'Memulakan muat turun...';
+
+      const result = await window.electronAPI.downloadUpdate();
+
+      if (!result.success) {
+        updateBtn.disabled = false;
+        message.textContent = 'Gagal: ' + result.message;
+      }
+    });
+
+    restartBtn.addEventListener('click', () => {
+      window.electronAPI.installUpdate();
+    });
+
+    closeBtn.addEventListener('click', () => {
+      window.close();
+    });
+  </script>
+
+</body>
+</html>
